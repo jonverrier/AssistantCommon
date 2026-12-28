@@ -264,6 +264,60 @@ describe('sanitizeOutputString', () => {
     expect(result).toBe('Call [PHONE], [PHONE], or [PHONE] for help');
   });
 
+  it('should replace hyphenated UK mobile numbers like 07584-323309', () => {
+    const inputWithHyphenMobile = 'Call 07584-323309 please';
+    const result = sanitizeOutputString(inputWithHyphenMobile);
+    expect(result).toBe('Call [PHONE] please');
+  });
+
+  it('should replace hyphenated UK mobiles grouped 4-4-3', () => {
+    const inputWithHyphenGroups = 'Call 0758-4323-309 please';
+    const result = sanitizeOutputString(inputWithHyphenGroups);
+    expect(result).toBe('Call [PHONE] please');
+  });
+
+  it('should replace hyphenated UK London numbers like 020-4576-2064', () => {
+    const inputWithHyphenLondon = 'London office: 020-4576-2064 during business hours';
+    const result = sanitizeOutputString(inputWithHyphenLondon);
+    expect(result).toBe('London office: [PHONE] during business hours');
+  });
+
+  it('should replace hyphenated UK 5-6 numbers like 01246-866275', () => {
+    const inputWithHyphenStd = 'Contact us at 01246-866275 for more information';
+    const result = sanitizeOutputString(inputWithHyphenStd);
+    expect(result).toBe('Contact us at [PHONE] for more information');
+  });
+
+  it('should replace dotted UK mobile numbers like 07584.323309', () => {
+    const inputWithDottedMobile = 'Call 07584.323309 please';
+    const result = sanitizeOutputString(inputWithDottedMobile);
+    expect(result).toBe('Call [PHONE] please');
+  });
+
+  it('should replace UK mobiles that use an en-dash', () => {
+    const inputWithEnDash = 'Tel 07584–323309';
+    const result = sanitizeOutputString(inputWithEnDash);
+    expect(result).toBe('Tel [PHONE]');
+  });
+
+  it('should replace unspaced UK mobile numbers as a whole phone', () => {
+    const inputUnspaced = 'Call 07584323309 please';
+    const result = sanitizeOutputString(inputUnspaced);
+    expect(result).toBe('Call [PHONE] please');
+  });
+
+  it('should replace E.164 UK numbers with a +44 country code', () => {
+    const inputE164 = 'Call +44 7700 900123 or +447700900123 or +44 20 4576 2064';
+    const result = sanitizeOutputString(inputE164);
+    expect(result).toBe('Call [PHONE] or [PHONE] or [PHONE]');
+  });
+
+  it('should replace 0044 international UK numbers', () => {
+    const inputZeroZero = 'Call 0044 7700 900123 please';
+    const result = sanitizeOutputString(inputZeroZero);
+    expect(result).toBe('Call [PHONE] please');
+  });
+
   it('should handle mixed sensitive data types', () => {
     const mixedInput = 'Contact john@example.com at (555) 123-4567 or use card 1234567890123456';
     const result = sanitizeOutputString(mixedInput);
